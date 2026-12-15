@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Fabric Bolt (Thaan) Barcode &amp; Remnant-Length Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary tracker for cloth sold by the metre. Every bolt gets a Code 128 barcode carrying its design, shade lot, width and starting length; every cut is recorded against the bolt; remaining length is derived by replaying the cuts, never stored — and cloth from two dye lots is never added together as though it were one continuous piece.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Bolt &amp; Remnant Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles · cloth sold by the metre · India and the Philippines</p>
+    <h1>How many metres are left on this bolt — and can we serve twenty without a shade step?</h1>
+    <p class="lede">Cloth goes out by the metre off a thaan nobody can measure without unrolling it. So staff over-promise, short remnants pile up at the back of the rack, and the stock figure is whatever somebody remembers. This gives every bolt a barcode, records every cut against it, and works the remaining length out by replaying those cuts — then refuses to add two dye lots together as though they were one piece of cloth.</p>
+    <div class="who">
+      <span class="pill">Cloth wholesalers, retailers, warehouse stores</span>
+      <span class="pill reg">Lengths in whole millimetres · money in paise/centavos</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p><strong>It gives every bolt an identity.</strong> A bolt code, a Code 128 barcode, and the four things that decide what the cloth is: the design or quality, the <strong>shade lot</strong>, the width, and whatever is known about the starting length. The label prints the shade lot as large as the design, and it deliberately does <em>not</em> print the remaining length — a printed length is wrong the moment the next cut is made.</p>
+
+    <p><strong>It derives the remaining length; it never stores one.</strong> There is no "metres left" field anywhere in the data file. Ask what is on bolt TH-0042 and the tool replays every entry about TH-0042 — received at 30.500 m, less a 2.350 m cut, less a 1.200 m cut, then measured at 26.800 m on a stock-take — and tells you the figure <em>and the entries it came from</em>. A stored running total can disagree with the entries behind it. A derived one cannot.</p>
+
+    <p><strong>It answers the shade-lot question, which is the one that costs money.</strong> See below; it is the heart of the tool.</p>
+
+    <p><strong>It refuses to record the impossible.</strong> A cut longer than what is left on the bolt is not a small error to be clamped to nought or allowed to go negative. It is a message: either a cut went unrecorded, or somebody measured wrongly. The tool names the bolt and the discrepancy — "a cut of 8.000 m against 5.400 m remaining, 2.600 m more than the roll had" — and will not take the entry until it is resolved by a measurement or a correction.</p>
+
+    <p><strong>It expects drift, and makes re-measurement a first-class act.</strong> What the ledger says and what a metre rule says will diverge: cutting loss, selvedge waste, stretch, a busy counter rounding 2.4 m up to 2.5 m, and sometimes a cut that never got written up. A physical re-measure goes in as an adjusting entry <em>with a reason</em>, never as a silent overwrite, and the difference is kept and reported per bolt and per hundred metres cut. That number is the most useful thing this tool produces about your own shop, and a tool that quietly corrected the length to match the rule would destroy it every time.</p>
+
+    <p><strong>It keeps "we do not know" out of the arithmetic.</strong> A bolt booked in with no starting length has no remaining length — not nought, not full. It appears in no stock total, is never offered to a customer, and sits at the top of the list of bolts to measure. The stock valuation says, on its face, how many bolts it has left out and by how much it therefore understates the stock.</p>
+
+    <p><strong>It lists the short ends and what is moving.</strong> Remnants at or under your own threshold, shortest first, so they can be cleared while they are still worth something; and metres cut per design over a window, with the days of cover that implies, for reordering.</p>
+
+    <h2>The shade lot, and why one number would be a lie</h2>
+
+    <p>Ask most stock systems "have we got twenty metres of this design?" and they add up the metres on every bolt of that design and print one number. That number implies something untrue: that there are twenty continuous, matching metres on the rack.</p>
+
+    <p><strong>Two bolts of the same design from different dye lots are not the same cloth.</strong> Each lot is a separate run through the dye bath. The shade differs between them by an amount that is invisible on the rack, invisible when the two pieces are held side by side under a tube light, and perfectly visible across a seam in a finished garment in daylight. The customer sees a fault. They are right. Nobody can fix it afterwards, and the shop takes the loss.</p>
+
+    <p>So this tool never produces a single availability figure across lots. It answers in one of five ways, and every answer names the bolts it means:</p>
+
+    <ul>
+      <li><strong>From one bolt.</strong> One roll covers it: one piece, one shade. Among the bolts that could cover it, the tool picks the <em>shortest</em> one that does — cutting 20 m off a 24 m roll and leaving a 4 m end beats cutting it off a 60 m roll and leaving a 40 m piece that is no longer the full roll the next big order wants. A tool that always cuts from the biggest roll quietly manufactures remnants.</li>
+      <li><strong>From one lot, in several pieces.</strong> No shade step, but the cloth comes in pieces. The customer is told how many and how long, <em>before</em> cutting, because a garment needing one continuous length cannot be cut from this.</li>
+      <li><strong>Only by mixing lots.</strong> The warning, not an availability. It states how much the best single lot can give and says to sell that and order the rest if the cloth is for one garment.</li>
+      <li><strong>Not enough</strong>, with the shortfall.</li>
+      <li><strong>Cannot say</strong> — there are bolts that might cover it and nobody has measured them.</li>
+    </ul>
+
+    <p>A bolt with <strong>no lot marking at all</strong> gets a lot of its own, matching no other bolt — including the other unmarked bolts of the same design. Pooling them would be exactly the bug the field exists to prevent: an unmarked bolt is not known to match anything, and treating "we do not know" as "they match" is how a shade step reaches a customer.</p>
+
+    <h2>A worked example</h2>
+
+    <p>A cotton poplin counter has five bolts of one design, in three dye lots:</p>
+
+    <table class="breakdown">
+      <thead><tr><th>Bolt</th><th>Shade lot</th><th class="num">Remaining</th><th>How that figure was arrived at</th></tr></thead>
+      <tbody>
+        <tr><td>TH-01</td><td>L-2208</td><td class="num">12.000 m</td><td>measured at receipt, nothing cut since</td></tr>
+        <tr><td>TH-02</td><td>L-2208</td><td class="num">9.000 m</td><td>measured at receipt, nothing cut since</td></tr>
+        <tr><td>TH-03</td><td>L-2301</td><td class="num">14.000 m</td><td>measured at receipt, nothing cut since</td></tr>
+        <tr><td>TH-04</td><td>L-2301</td><td class="num">3.000 m</td><td>measured at receipt, nothing cut since</td></tr>
+        <tr><td>TH-05</td><td>L-2409</td><td class="num">25.000 m</td><td>measured at receipt, nothing cut since</td></tr>
+      </tbody>
+    </table>
+
+    <p>There are 63 metres of this design on the rack. A system that prints 63 would be lying to the next three customers.</p>
+
+    <p><strong>A customer wants 8 m.</strong> Four bolts could cover it. The tool takes <strong>TH-02</strong>, the 9 m roll — the shortest that covers — and says it will leave a 1.000 m remnant, so the counter can offer that metre to the same customer while they are still standing there.</p>
+
+    <p><strong>A customer wants 16 m.</strong> No single bolt has it. Lot L-2208 has 21 m across two bolts, so: <em>yes, one shade lot, but in two pieces</em> — 12 m from TH-01 and 4 m from TH-02, longest first so there are fewest joins. Tell the customer before cutting.</p>
+
+    <p><strong>A customer wants 30 m.</strong> The honest answer is <strong>no</strong>, and the tool says why: <em>the most any one lot can give is 25.000 m</em>. It can be made up by combining lots, and the tool will show that plan — with a warning in the words to say at the counter, and the instruction to sell the 25 m from one lot and order the rest if the cloth is for one garment.</p>
+
+    <p><strong>Three months later somebody measures TH-05.</strong> The ledger says 11.400 m after a run of cuts; the rule says 11.000 m. That goes in as a re-measure with a reason — "stock-take, cutting loss at the table" — and the tool keeps both figures: the roll is 0.400 m short of the book over 13.600 m cut since the last measurement, which is about 2.9 m per 100 m cut. Shown beside the reason, that is a fact about this shop's cutting and recording, and it is actionable. Hidden inside a correction, it is nothing.</p>
+
+    <h2>What it is careful about</h2>
+
+    <h3>Whole millimetres, never a float</h3>
+    <p>Cloth is measured in figures a binary float cannot hold: 0.1 m, 2.35 m, 0.05 m. Add a hundred cuts of 0.1 m in floating point and the total is not ten. Every length in this tool is an integer number of <strong>millimetres</strong>, every field name says so, every figure on screen carries its unit, and the only decimal points are in the text you type and the text the tool prints back. A length with a fourth decimal place is refused rather than silently rounded, because a figure the tool changed on its own is the start of a discrepancy nobody can explain. Money is the same: integer paise or centavos.</p>
+
+    <h3>The rounding rule, stated and tested</h3>
+    <p>A bolt's value is <code>length in mm × rate per metre in minor units ÷ 1000</code>, rounded <strong>half up</strong> to the nearest paise or centavo; the total is the sum of the rounded bolt values. That rule is printed on the stock sheet, written at the foot of the CSV export, and has its own test.</p>
+
+    <h3>Append-only, with both kinds of time</h3>
+    <p>There is no edit path and no delete path. A mistake is corrected by a <em>new</em> entry that names the one it supersedes; both stay on the ledger, the superseded one struck through and still visible. Entries replay in recording order, never in event-date order, so an entry typed late cannot insert itself into the middle of a history. The machine clock at the moment of recording and the date the counter <em>asserts</em> the thing happened are separate fields of separate types, both shown, with the gap between them stated where there is one.</p>
+
+    <h3>Every figure says where it came from</h3>
+    <p>Open any bolt and the remaining length comes with a sentence: <em>"28.150 m: the starting length of 30.500 m from entry 1 (measured), less 1 cut totalling 2.350 m."</em> Or, where there is nothing to stand behind: <em>"NOT KNOWN. Bolt TH-0003 was taken onto the register with no starting length and has never been measured. No cuts recorded does NOT mean the bolt is full — it means nobody has put a rule on it."</em> That sentence travels into the CSV export too.</p>
+
+    <h3>The barcodes</h3>
+    <p>Code 128, Set B, encoded here with the Go standard library alone — the 107-row symbol table, the modulo-103 check character and the quiet zones, written out rather than approximated, because a wrong check character does not make a slightly wrong barcode: it makes one a scanner refuses, or one it reads as a different bolt. The encoder is the one written for <a href="https://sreenivas-sadhu-prabhakara.github.io/lab-sample-barcode-chain-custody/">Lab Sample Barcode Chain-of-Custody</a> in this catalogue, carried over unchanged, and the tests check the table's structural rules, five patterns stated in the specification's own prose, check characters computed by hand, and a decoder that refuses a symbol with one module flipped.</p>
+    <p><strong>What is not claimed:</strong> that a label printed from this tool scans on your hardware. We have no scanner to test against, and no claim of scanner compatibility is made anywhere in this repository. Print one and scan it with the reader you own before relying on it — which you should do with any label stock and any printer anyway.</p>
+
+    <h2>What it does NOT do</h2>
+    <ul>
+      <li><strong>No statutory content.</strong> There is no tax, no invoice, no HSN code, no e-way bill and no return in this tool. The only numbers it holds are your cloth and your own thresholds. If you need a tax invoice, that is a different tool's job.</li>
+      <li><strong>It does not read barcodes from a camera.</strong> It prints them and accepts them typed — which is what a USB wedge scanner does: it types the code and presses Enter.</li>
+      <li><strong>It does not know what is on your rack.</strong> It knows what is in the register. A bolt nobody booked in cannot appear, and a length typed wrongly stays wrong until somebody measures the roll.</li>
+      <li><strong>It does not sync between devices.</strong> One machine, one file. There is no server and no cloud, by design.</li>
+      <li><strong>It does not price, invoice or bill.</strong> The rate per metre is there to value the stock, nothing more.</li>
+      <li><strong>It does not import a register from a spreadsheet.</strong> A ledger that can be replaced wholesale is not append-only in any sense that matters.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <pre><code>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/fabric-bolt-thaan-barcode-remnant-length.git
+cd fabric-bolt-thaan-barcode-remnant-length
+go build .
+./fabric-bolt-thaan-barcode-remnant-length</code></pre>
+    <p>Then open <code>http://127.0.0.1:8080</code>. Go 1.25 or later; no other dependency. Your register is one JSON file beside the binary — point <code>-data</code> at a folder that is already being backed up. Nothing is sent anywhere: the tool makes no outbound network connection of any kind.</p>
+    <pre><code>./fabric-bolt-thaan-barcode-remnant-length -addr 127.0.0.1:9000 -data ~/Documents/shop/bolts.json</code></pre>
+
+    <h2>Related tools in this catalogue</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/fifo-fefo-batch-expiry-inventory/">FIFO/FEFO Batch &amp; Expiry Inventory</a> — the same replay-the-entries approach for stock that goes off rather than stock that gets cut.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/scancat-barcode-price-list/">ScanCat — Barcode to Price List</a> — building a digital price list by scanning what is already on the shelf.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/par-level-reorder-supplier-order-pad/">Par-Level Reorder &amp; Supplier Order Pad</a> — when to reorder and how much, once you know what you hold.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/service-van-parts-inventory/">Service-Van Parts Inventory</a> — per-van stock worked out by replaying movements.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/tiletally-tile-paint-flooring-estimator/">TileTally — tile, paint &amp; flooring estimator</a> — the same dye-lot problem on a tile counter.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/4-point-fabric-inspection-logger/">4-Point Fabric Inspection Logger</a> — grading the cloth on the roll before it reaches the rack.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/dye-house-recipe-batch-lot-manager/">Dye House Recipe &amp; Batch-Lot Manager</a> — the other end: where the shade lots come from.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/lab-sample-barcode-chain-custody/">Lab Sample Barcode Chain-of-Custody</a> — where this tool's Code 128 encoder was written.</li>
+    </ul>
+
+    <div class="note">
+      <p><strong>This tool knows only what you typed in.</strong> A bolt that was never booked in cannot appear in any figure here, and a starting length taken off a supplier's ticket is a supplier's claim until somebody puts a rule on the roll. Where the tool cannot stand behind a figure it says so in those words rather than printing a number.</p>
+      <p>It makes nobody compliant with anything, it is not an accounting record, and the stock value it computes is an aid to a stock-take, not a stock-take. Count the rack.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# the built binary
+/fabric-bolt-thaan-barcode-remnant-length
+/fabric-bolt-thaan-barcode-remnant-length.exe
+
+# the register — this is the shop's own stock record, never commit it
+*-data.json
+*-data.json.tmp-*
+bolt-stock-sheet-*.csv
+bolt-ledger-*.csv
+
+# scratch space for test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

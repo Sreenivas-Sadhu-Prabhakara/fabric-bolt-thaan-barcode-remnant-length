@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Fabric Bolt (Thaan) Barcode &amp; Remnant-Length Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Bolt &amp; Remnant Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles · cloth sold by the metre · India and the Philippines</p>
+    <h1>How many metres are left on this bolt — and can we serve 20 m without a shade step?</h1>
+    <p class="lede">Every bolt (thaan) carries a barcode with its design, <strong>shade lot</strong>, width and starting length. Every cut is recorded against the bolt it came off. The remaining length is worked out by replaying those cuts, never stored — and cloth from two different dye lots is never added together as though it were one continuous piece.</p>
+    <div class="who">
+      <span class="pill">Cloth wholesalers, retailers, warehouse stores</span>
+      <span class="pill">Lengths in millimetres · money in paise/centavos</span>
+      <span class="pill">Runs on your machine, nothing leaves it</span>
+    </div>
+  </section>
+
+  <div class="scanline">
+    <div class="field">
+      <label for="scan">Scan or type a bolt code <span class="hint">a USB scanner types the code and presses Enter</span></label>
+      <div class="inp"><input type="text" id="scan" autocomplete="off" spellcheck="false" placeholder="TH-0001"></div>
+    </div>
+    <div class="field">
+      <label for="asof">As at <span class="hint">leave at today</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="serve" aria-pressed="true">Can we serve this?</button>
+    <button type="button" data-tab="stock" aria-pressed="false">Stock &amp; value</button>
+    <button type="button" data-tab="bolt" aria-pressed="false">One bolt</button>
+    <button type="button" data-tab="record" aria-pressed="false">Record something</button>
+    <button type="button" data-tab="measure" aria-pressed="false">Measure &amp; drift</button>
+    <button type="button" data-tab="remnants" aria-pressed="false">Remnants &amp; movement</button>
+    <button type="button" data-tab="data" aria-pressed="false">Ledger &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+  <div id="faults"></div>
+
+  <!-- ───────── can we serve this ───────── -->
+  <section class="card panel" id="panel-serve">
+    <h2>Can we serve this customer, and what do we have to tell them?</h2>
+    <div class="row3">
+      <div class="field">
+        <label for="need-design">Design / quality</label>
+        <select id="need-design"></select>
+      </div>
+      <div class="field">
+        <label for="need-lot">Shade lot <span class="hint">leave at "any lot" to compare lots</span></label>
+        <select id="need-lot"></select>
+      </div>
+      <div class="field">
+        <label for="need-metres">Metres needed</label>
+        <div class="inp"><input type="text" id="need-metres" inputmode="decimal" autocomplete="off" placeholder="20"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="need-ask">Check</button></div>
+    <div id="serve-answer"></div>
+    <p class="note">Two bolts of the same design from different dye lots are <strong>not the same cloth</strong>. The shade difference is invisible on the rack and visible across a seam in daylight, so this tool never adds lot totals together into one availability figure. Where a length can only be made up by combining lots, it says so — before the cloth is cut.</p>
+  </section>
+
+  <!-- ───────── stock ───────── -->
+  <section class="card panel" id="panel-stock" hidden>
+    <h2>Stock sheet</h2>
+    <div class="counts" id="stock-counts"></div>
+    <div class="valuation" id="valuation"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="stock-table">
+        <thead>
+          <tr>
+            <th>Bolt</th><th>Design</th><th>Shade lot</th><th class="num">Remaining</th>
+            <th>Basis</th><th class="num">Value</th><th>Rack</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="stock-empty" hidden>No bolt has been booked in yet. Start under <strong>Record something</strong>.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-stock" href="/api/stock.csv" download>Download the stock sheet (CSV)</a>
+    </div>
+    <p class="note">Click a row to open that bolt. Red is a bolt whose ledger does not reconcile, amber is a length nobody has measured, blue is a remnant. Every figure in the table says what it was derived from when you open the bolt.</p>
+  </section>
+
+  <!-- ───────── one bolt ───────── -->
+  <section class="card panel" id="panel-bolt" hidden>
+    <h2>One bolt</h2>
+    <div id="bolt-detail"><p class="empty">Scan a bolt code above, or click a row on the stock sheet.</p></div>
+  </section>
+
+  <!-- ───────── record ───────── -->
+  <section class="card panel" id="panel-record" hidden>
+    <h2>Record something</h2>
+    <p class="hint">This register is append-only. There is no edit and no delete: a mistake is fixed by recording a correction that supersedes the original, and both stay on the ledger.</p>
+    <div class="field">
+      <label for="kind">What happened</label>
+      <select id="kind"></select>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="f-code">Bolt code <span class="hint">what goes on the barcode</span></label>
+        <div class="inp"><input type="text" id="f-code" autocomplete="off" spellcheck="false" placeholder="TH-0001"></div>
+      </div>
+      <div class="field">
+        <label for="f-date">Date it happened <span class="hint">your assertion; the recording time is kept separately</span></label>
+        <div class="inp"><input type="date" id="f-date"></div>
+      </div>
+    </div>
+
+    <div class="sub-form" id="form-receive" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="f-design">Design / quality code</label>
+          <div class="inp"><input type="text" id="f-design" autocomplete="off" placeholder="COTTON POPLIN 44"></div>
+        </div>
+        <div class="field">
+          <label for="f-lot">Shade / dye lot <span class="hint">off the selvedge or the mill's ticket</span></label>
+          <div class="inp"><input type="text" id="f-lot" autocomplete="off" placeholder="L-2208"></div>
+        </div>
+      </div>
+      <p class="note tight" id="lot-note"></p>
+      <div class="row2">
+        <div class="field">
+          <label for="f-width">Cloth width</label>
+          <select id="f-width"></select>
+        </div>
+        <div class="field">
+          <label for="f-rate">Rate per metre <span class="hint">cost or selling rate, for the stock value</span></label>
+          <div class="inp"><input type="text" id="f-rate" inputmode="decimal" autocomplete="off" placeholder="180.50"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-basis">Starting length — where does the figure come from?</label>
+        <select id="f-basis"></select>
+      </div>
+      <p class="note tight" id="basis-note"></p>
+      <div class="row2">
+        <div class="field">
+          <label for="f-supplier">Supplier</label>
+          <div class="inp"><input type="text" id="f-supplier" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="f-supref">Supplier's bolt / lot reference</label>
+          <div class="inp"><input type="text" id="f-supref" autocomplete="off"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field" id="field-metres">
+      <label for="f-metres">Metres <span class="hint" id="metres-hint"></span></label>
+      <div class="inp"><input type="text" id="f-metres" inputmode="decimal" autocomplete="off" placeholder="2.35"></div>
+    </div>
+
+    <div class="field" id="field-reason" hidden>
+      <label for="f-reason">Reason for the re-measure <span class="hint">required — what made you measure it, and what you think explains the difference</span></label>
+      <div class="inp"><input type="text" id="f-reason" autocomplete="off" placeholder="stock-take; cutting loss at the table"></div>
+    </div>
+
+    <div class="row2" id="field-cut-refs">
+      <div class="field">
+        <label for="f-ref">Bill / challan number</label>
+        <div class="inp"><input type="text" id="f-ref" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="f-customer">Customer</label>
+        <div class="inp"><input type="text" id="f-customer" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div class="field" id="field-rack" hidden>
+      <label for="f-rack">Rack / position</label>
+      <div class="inp"><input type="text" id="f-rack" autocomplete="off" placeholder="A1"></div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="f-by">Recorded by</label>
+        <div class="inp"><input type="text" id="f-by" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="f-supersedes">Correcting entry number <span class="hint">leave empty unless this replaces an earlier entry</span></label>
+        <div class="inp"><input type="number" id="f-supersedes" min="1" step="1" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-note">Note</label>
+      <div class="inp"><input type="text" id="f-note" autocomplete="off"></div>
+    </div>
+
+    <div class="btnrow"><button class="btn" type="button" id="save-entry">Record it</button></div>
+    <p class="note">Lengths are typed in metres to three decimal places at most — 2.35 is 2350 mm — and are held as whole millimetres. A cut longer than what is left on the bolt is refused: it is not a state cloth can be in, and it means either a cut went unrecorded or a measurement was wrong.</p>
+  </section>
+
+  <!-- ───────── measure and drift ───────── -->
+  <section class="card panel" id="panel-measure" hidden>
+    <h2>Bolts worth putting a rule on</h2>
+    <div id="measure-list"></div>
+    <h3 class="sub">Drift: what the ledger said, against what the rule said</h3>
+    <div id="drift"></div>
+  </section>
+
+  <!-- ───────── remnants and movement ───────── -->
+  <section class="card panel" id="panel-remnants" hidden>
+    <h2>Remnants — the short ends</h2>
+    <div id="remnants"></div>
+    <h3 class="sub">What is moving, and how long the stock lasts</h3>
+    <div class="field narrow">
+      <label for="move-days">Window</label>
+      <select id="move-days">
+        <option value="7">the last 7 days</option>
+        <option value="30" selected>the last 30 days</option>
+        <option value="90">the last 90 days</option>
+        <option value="365">the last 365 days</option>
+      </select>
+    </div>
+    <div id="movement"></div>
+  </section>
+
+  <!-- ───────── ledger and settings ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>The ledger</h2>
+    <p class="hint">Every entry ever recorded, newest first. A superseded entry is struck through and still here: that is what append-only means.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="ledger-table">
+        <thead>
+          <tr><th class="num">#</th><th>What</th><th>Bolt</th><th>Event date</th><th>Recorded</th><th class="num">Metres</th><th>Detail</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <a class="btn ghost" id="dl-ledger" href="/api/ledger.csv" download>Download the ledger (CSV)</a>
+    </div>
+
+    <h3 class="sub">Settings</h3>
+    <p class="hint">None of these is a statutory figure — there is no statute in this tool. They are your own thresholds, and the tool's defaults are shown beside each.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="s-name">Shop name</label>
+        <div class="inp"><input type="text" id="s-name" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="s-place">Place</label>
+        <div class="inp"><input type="text" id="s-place" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="s-currency">Currency</label>
+        <select id="s-currency">
+          <option value="INR">Indian rupees (paise)</option>
+          <option value="PHP">Philippine pesos (centavos)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-remnant">A piece is a remnant at or under <span class="hint">metres; default 1</span></label>
+        <div class="inp"><input type="text" id="s-remnant" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="s-window">Movement window <span class="hint">days; default 30</span></label>
+        <div class="inp"><input type="number" id="s-window" min="1" max="3650" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="s-redays">Re-measure after <span class="hint">days; default 90</span></label>
+        <div class="inp"><input type="number" id="s-redays" min="1" max="3650" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="s-recut">Re-measure after cutting <span class="hint">metres; default 50</span></label>
+        <div class="inp"><input type="text" id="s-recut" inputmode="decimal" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="save-settings">Save settings</button></div>
+
+    <h3 class="sub">Where your data is</h3>
+    <p class="note" id="data-file-full"></p>
+    <p class="note">One JSON file on this machine, written atomically. Nothing is sent anywhere: this tool makes no outbound network connection of any kind. Anyone who can read that file can read your whole register, so keep it where you keep the rest of the shop's books.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register stays on this machine.</span>
+    <span class="foot-note">Barcodes are Code 128 Set B, encoded here with the Go standard library alone. <strong>No claim is made that a label printed from this tool scans on your hardware</strong> — the encoder has not been tested against a physical scanner. Print one and try it with your own reader.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
